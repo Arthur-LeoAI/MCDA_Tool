@@ -44,13 +44,21 @@ jobs:
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build:static
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
       - name: Verify the embedded research edition before publishing
         working-directory: frontend
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: |
-          npx playwright install --with-deps chromium
-          node scripts/check-entyre.mjs
+          if ! node scripts/check-entyre.mjs > entyre-check.log 2>&1; then
+            cat entyre-check.log
+            diagnostic=$(head -c 3000 entyre-check.log | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+            echo "::error::${diagnostic}"
+            exit 1
+          fi
+          cat entyre-check.log
       - name: Add an entry point for direct visits to the tool
         working-directory: frontend/dist-static
         run: |

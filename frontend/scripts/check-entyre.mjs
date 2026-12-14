@@ -3,16 +3,26 @@ import { preview } from 'vite'
 import { readFile } from 'node:fs/promises'
 
 const scenarios = JSON.parse(await readFile('entyre/scenarios.json', 'utf8'))
-const base = process.env.PAGES_BASE_PATH || '/'
+const basePath = (process.env.PAGES_BASE_PATH || '/').replace(/\/+$/, '')
+const origin = 'http://127.0.0.1:4332'
+const fixture = origin + '/__entyre_check__'
 const server = await preview({ mode: 'static', preview: { host: '127.0.0.1', port: 4332, strictPort: true } })
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+let browser
 try {
+  console.log('Launching Chromium for ENTYRE at ' + basePath + '/entyre/')
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const page = await browser.newPage()
   const requests = []
   page.on('request', (req) => {
     if (new URL(req.url()).pathname.includes('/api/')) requests.push(req.url())
   })
-  await page.setContent('<iframe width="1080" height="720" src="http://127.0.0.1:4332' + base + 'entyre/"></iframe>')
+  await page.route(fixture, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<iframe width="1080" height="720" src="${basePath}/entyre/"></iframe>`,
+    }),
+  )
+  await page.goto(fixture)
   const frame = page.frameLocator('iframe')
   const click = (name) => frame.getByRole('button', { name, exact: true }).click()
   const names = frame.locator('.bar span')
@@ -23,7 +33,7 @@ try {
     Enviro: 'Environmental',
     Tech: 'Technological',
   }
-  await expect(names.first()).toHaveText('ELT in Cement kiln')
+  await expect(names.first()).toHaveText('ELT in Cement kiln', { timeout: 15000 })
   for (const region of ['G', 'L']) {
     await click(region === 'G' ? 'Global' : 'Local')
     for (const [key, name] of Object.entries(profiles)) {
@@ -55,6 +65,6 @@ try {
   expect(requests).toEqual([])
   console.log('ENTYRE iframe checks passed')
 } finally {
-  await browser.close()
+  await browser?.close()
   await server.close()
 }
