@@ -1,0 +1,60 @@
+import { chromium, expect } from '@playwright/test'
+import { preview } from 'vite'
+import { readFile } from 'node:fs/promises'
+
+const scenarios = JSON.parse(await readFile('entyre/scenarios.json', 'utf8'))
+const base = process.env.PAGES_BASE_PATH || '/'
+const server = await preview({ mode: 'static', preview: { host: '127.0.0.1', port: 4332, strictPort: true } })
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+try {
+  const page = await browser.newPage()
+  const requests = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.includes('/api/')) requests.push(req.url())
+  })
+  await page.setContent('<iframe width="1080" height="720" src="http://127.0.0.1:4332' + base + 'entyre/"></iframe>')
+  const frame = page.frameLocator('iframe')
+  const click = (name) => frame.getByRole('button', { name, exact: true }).click()
+  const names = frame.locator('.bar span')
+  const profiles = {
+    Equal: 'Equal',
+    Hier: 'Hierarchy',
+    Econ: 'Economic',
+    Enviro: 'Environmental',
+    Tech: 'Technological',
+  }
+  await expect(names.first()).toHaveText('ELT in Cement kiln')
+  for (const region of ['G', 'L']) {
+    await click(region === 'G' ? 'Global' : 'Local')
+    for (const [key, name] of Object.entries(profiles)) {
+      await click(name)
+      await expect(names).toHaveText(scenarios[key + '_' + region].ranking.map((a) => a.name))
+    }
+  }
+  await click('Equal')
+  const score = frame.locator('.bar strong').first()
+  const before = await score.innerText()
+  await frame.getByRole('slider').first().press('End')
+  await expect(score).not.toHaveText(before, { timeout: 120000 })
+  await click('Reset')
+  await expect(score).toHaveText(before)
+  for (const value of ['1', '2']) {
+    await frame.locator('select').selectOption(value)
+    await expect(names).toHaveCount(7, { timeout: 15000 })
+  }
+  await click('Sensitivity')
+  await expect(frame.locator('tbody tr')).toHaveCount(34, { timeout: 15000 })
+  await click('Robustness')
+  await expect(names).toHaveCount(7, { timeout: 30000 })
+  await click('Data')
+  await expect(frame.locator('tbody tr')).toHaveCount(34)
+  await expect(frame.getByRole('button', { name: /export|download/i })).toHaveCount(0)
+  await expect(frame.locator('a[download]')).toHaveCount(0)
+  await page.locator('iframe').evaluate((el) => (el.width = '360'))
+  await expect.poll(() => frame.locator('body').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(requests).toEqual([])
+  console.log('ENTYRE iframe checks passed')
+} finally {
+  await browser.close()
+  await server.close()
+}

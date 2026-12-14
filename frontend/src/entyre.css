@@ -1,0 +1,272 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #1b3056;
+  background: #f6f8fb;
+  font:
+    15px/1.45 'Segoe UI',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1370px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 40px);
+}
+header,
+.row,
+footer,
+nav,
+.regions,
+.tabs,
+button,
+h2,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.row,
+footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #08776e;
+  font-weight: bold;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.9px;
+}
+h2 {
+  font-size: 19px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+}
+p,
+details,
+footer {
+  font-size: 13px;
+  color: #566984;
+}
+p {
+  margin: 7px 0 15px;
+}
+button,
+select {
+  cursor: pointer;
+  background: white;
+  font: inherit;
+  font-weight: 600;
+  color: #29436c;
+  border: 1px solid #d5deeb;
+  border-radius: 8px;
+  padding: 9px 15px;
+  justify-content: center;
+}
+button:hover {
+  background: #edf4fc;
+}
+button[aria-pressed='true'] {
+  background: #203471;
+  border-color: #203471;
+  color: white;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.regions {
+  gap: 0;
+}
+.regions button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.regions button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+nav {
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+nav button {
+  flex: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(265px, 31%) minmax(0, 1fr);
+  gap: 20px;
+}
+aside,
+section {
+  padding: clamp(14px, 2vw, 26px);
+  background: white;
+  border: 1px solid #dfe5ec;
+  border-radius: 15px;
+  min-width: 0;
+  box-shadow: 0 4px 14px #19396405;
+}
+.row button,
+select {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.scroll {
+  overflow: auto;
+  max-height: 365px;
+}
+aside .scroll {
+  max-height: 415px;
+  padding-right: 10px;
+}
+label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  padding: 12px 0;
+  font-size: 14px;
+  border-top: 1px solid #edf1f6;
+}
+input {
+  grid-column: span 2;
+  width: 100%;
+  margin: 0;
+  accent-color: #244987;
+  cursor: pointer;
+}
+.tabs {
+  gap: 0;
+  border-bottom: 1px solid #dae2ef;
+  margin-bottom: 12px;
+  overflow: auto;
+}
+.tabs button,
+.tabs button[aria-pressed='true'] {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: white;
+  color: #617089;
+  font-size: 14px;
+}
+.tabs button[aria-pressed='true'] {
+  color: #19366e;
+  border-color: #167f78;
+}
+.bar {
+  min-height: 50px;
+  font-size: 14px;
+}
+.bar b {
+  width: 22px;
+  color: #6b7b95;
+  text-align: center;
+}
+.bar span {
+  width: 32%;
+}
+.bar div {
+  flex: 1;
+  background: #eef3f8;
+  border-radius: 4px;
+}
+i {
+  display: block;
+  height: 16px;
+  background: #4165a4;
+  border-radius: 4px;
+}
+.bar:first-of-type i,
+.tabs + .bar i {
+  background: #08857a;
+}
+.tabs + .bar {
+  color: #006e65;
+  font-weight: bold;
+}
+.bar strong {
+  text-align: right;
+  min-width: 62px;
+}
+table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: right;
+  padding: 10px;
+  border-bottom: 1px solid #e6edf6;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #f1f5fa;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  min-width: 140px;
+}
+footer {
+  margin-top: 20px;
+}
+footer p {
+  margin: 3px 0;
+}
+summary {
+  cursor: pointer;
+  margin-top: 12px;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  section {
+    grid-row: 1;
+  }
+  aside .scroll {
+    max-height: 235px;
+  }
+}
+@media (max-width: 550px) {
+  nav {
+    gap: 5px;
+    margin: 12px 0;
+  }
+  button,
+  .tabs button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .bar {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .bar span {
+    width: 38%;
+  }
+  .bar strong {
+    min-width: 48px;
+  }
+  .bar b {
+    width: 12px;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+}

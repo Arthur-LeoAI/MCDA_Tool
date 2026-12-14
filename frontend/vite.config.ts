@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     // The static build (browser engine, ADR 0009) goes to its own folder, so both builds can coexist.
     outDir: mode === 'static' ? 'dist-static' : 'dist',
+    rolldownOptions: { input: ['index.html', 'entyre/index.html'] },
     // ECharts (~550 kB) is its own lazily loaded chunk; don't warn about it.
     chunkSizeWarningLimit: 600,
   },

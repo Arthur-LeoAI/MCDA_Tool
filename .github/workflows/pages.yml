@@ -22,6 +22,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          python-version: "3.14"
+      - name: Validate V7 references and refresh ENTYRE scenarios
+        working-directory: backend
+        run: |
+          uv run --locked pytest tests/test_legacy_reference.py
+          uv run --locked python scripts/entyre.py
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -36,6 +44,13 @@ jobs:
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build:static
+      - name: Verify the embedded research edition before publishing
+        working-directory: frontend
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/check-entyre.mjs
       - name: Add an entry point for direct visits to the tool
         working-directory: frontend/dist-static
         run: |
