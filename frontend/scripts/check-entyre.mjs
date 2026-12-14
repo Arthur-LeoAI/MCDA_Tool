@@ -13,6 +13,9 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
   const page = await browser.newPage()
   const requests = []
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  const charts = page.frameLocator('iframe').locator('article svg:has(path)')
   page.on('request', (req) => {
     if (new URL(req.url()).pathname.includes('/api/')) requests.push(req.url())
   })
@@ -38,6 +41,7 @@ try {
     await click(region === 'G' ? 'Global' : 'Local')
     for (const [key, name] of Object.entries(profiles)) {
       await click(name)
+      await expect(charts).toHaveCount(2)
       await expect(names).toHaveText(scenarios[key + '_' + region].ranking.map((a) => a.name))
     }
   }
@@ -54,14 +58,21 @@ try {
   }
   await click('Sensitivity')
   await expect(frame.locator('tbody tr')).toHaveCount(34, { timeout: 15000 })
+  await expect(charts).toHaveCount(3)
+  await frame.getByLabel('Sensitivity criterion').selectOption('5')
+  await expect(frame.getByLabel('Sensitivity criterion')).toHaveValue('5')
   await click('Robustness')
   await expect(names).toHaveCount(7, { timeout: 30000 })
+  await expect(charts).toHaveCount(2)
+  await click('Scenario Comparison')
+  await expect(charts).toHaveCount(1)
   await click('Data')
   await expect(frame.locator('tbody tr')).toHaveCount(34)
   await expect(frame.getByRole('button', { name: /export|download/i })).toHaveCount(0)
   await expect(frame.locator('a[download]')).toHaveCount(0)
   await page.locator('iframe').evaluate((el) => (el.width = '360'))
   await expect.poll(() => frame.locator('body').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(errors).toEqual([])
   expect(requests).toEqual([])
   console.log('ENTYRE iframe checks passed')
 } finally {

@@ -13,6 +13,7 @@ import type {
 } from './api/types'
 import { useApiPost } from './hooks'
 import './entyre.css'
+import { ResearchCharts } from './ResearchCharts'
 
 const profiles = { Equal: 'Equal', Hier: 'Hierarchy', Econ: 'Economic', Enviro: 'Environmental', Tech: 'Technological' }
 const methods: ProjectMethod[] = [
@@ -122,9 +123,14 @@ function Dashboard({ scenario, id }: { scenario: Scenario; id: string }) {
           <div className="row">
             <h2>
               <ChartNoAxesColumn />
-              Pathway ranking
+              {view === 'Ranking' ? 'Pathway ranking' : view}
             </h2>
-            <select aria-label="Ranking method" value={method} onChange={(e) => setMethod(Number(e.target.value))}>
+            <select
+              hidden={view !== 'Ranking'}
+              aria-label="Ranking method"
+              value={method}
+              onChange={(e) => setMethod(Number(e.target.value))}
+            >
               <option value="0">Weighted sum</option>
               <option value="1">TOPSIS</option>
               <option value="2">Compromise (p = 2)</option>
@@ -132,14 +138,16 @@ function Dashboard({ scenario, id }: { scenario: Scenario; id: string }) {
           </div>
           <p>
             7 pathways · 34 criteria ·{' '}
-            {method === 2
-              ? 'Lower distance is better'
-              : method === 1
-                ? 'Higher closeness is better'
-                : 'Score out of 100'}
+            {view !== 'Ranking'
+              ? 'Weighted sum'
+              : method === 2
+                ? 'Lower distance is better'
+                : method === 1
+                  ? 'Higher closeness is better'
+                  : 'Score out of 100 · bars relative to highest score'}
           </p>
           <div className="tabs">
-            {['Ranking', 'Sensitivity', 'Robustness', 'Data'].map((name) => (
+            {['Ranking', 'Sensitivity', 'Robustness', 'Scenario Comparison', 'Data'].map((name) => (
               <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
                 {name}
               </button>
@@ -187,6 +195,13 @@ function Dashboard({ scenario, id }: { scenario: Scenario; id: string }) {
                     <strong>{method ? a.score.toFixed(4) : Number((100 * a.score).toPrecision(6))}</strong>
                   </div>
                 ))}
+              <ResearchCharts
+                project={project}
+                other={datasets[id.slice(0, -1) + (id.endsWith('G') ? 'L' : 'G')].project}
+                view={view}
+                stability={stability.data}
+                robustness={robustness.data}
+              />
               {view === 'Sensitivity' && (
                 <div className="scroll">
                   <p>Weight ranges preserving first place · weighted sum</p>

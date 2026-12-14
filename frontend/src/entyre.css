@@ -53,7 +53,8 @@ h1 {
 h2 {
   font-size: 19px;
 }
-svg {
+button svg,
+h2 svg {
   width: 18px;
   height: 18px;
 }
@@ -268,5 +269,37 @@ summary {
   }
   .tabs {
     flex-wrap: wrap;
+  }
+}
+article,
+h3 {
+  margin: 22px 0 12px;
+}
+h3 {
+  font-size: 16px;
+}
+article {
+  border-top: 1px solid #dae2ef;
+}
+.plot {
+  overflow-x: auto;
+}
+.plot > .w-full {
+  min-width: 540px;
+}
+select {
+  max-width: 100%;
+}
+.tabs {
+  flex-wrap: wrap;
+}
+aside {
+  align-self: start;
+  position: sticky;
+  top: 10px;
+}
+@media (max-width: 850px) {
+  aside {
+    position: static;
   }
 }
